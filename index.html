@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pão da Giovanna - App Comercial Completo</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #0B0F19;
+            --bg-card: #161B26;
+            --primary: #FF3838;
+            --primary-gradient: linear-gradient(135deg, #FF3838 0%, #FF4757 100%);
+            --accent: #FFC312;
+            --text-white: #FFFFFF;
+            --text-muted: #A4B0BE;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #05070F;
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-main);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        header {
+            background-color: #161B26;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            border-radius: 0 0 24px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .header-content { display: flex; align-items: center; gap: 14px; }
+        
+        .store-logo {
+            width: 55px; height: 55px;
+            border-radius: 50%; background-size: cover; background-position: center;
+            border: 2px solid var(--primary); display: none; background-color: #222;
+        }
+        
+        .store-info h1 { font-size: 1.4rem; font-weight: 800; color: var(--text-white); }
+        .store-info p { font-size: 0.80rem; color: #10B981; display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; }
+        .btn-gear { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-white); width: 38px; height: 38px; border-radius: 12px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+        /* --- PAINEL ADMINISTRATIVO --- */
+        #config-panel {
+            display: none;
+            background-color: #121722;
+            border-bottom: 2px solid var(--primary);
+            padding: 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        .config-title { font-size: 1rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px;}
+        .input-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .input-group label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+        .input-group input { background: rgba(0,0,0,0.4); border: 1px solid var(--border); padding: 10px; border-radius: 10px; color: white; outline: none; font-size: 0.9rem; width: 100%; }
+        .input-group input[type="file"] { display: none; }
+        
+        .file-label { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); padding: 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600; text-align: center; color: var(--text-muted); }
+        
+        .btn-add-item { width: 100%; background: #10B981; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.85rem; margin-bottom: 16px; margin-top: 6px; }
+        
+        .admin-prod-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 8px; border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; border: 1px solid var(--border); }
+        .btn-del { background: none; border: none; color: var(--primary); cursor: pointer; }
+
+        /* --- VITRINE --- */
+        .vitrine { padding: 24px 16px; flex: 1; }
+        .secao-titulo { font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; }
+
+        .produto-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 16px; display: flex; gap: 16px; margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .produto-img {
+            width: 80px; height: 80px;
+            border-radius: 16px; background-size: cover; background-position: center;
+            border: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0;
+            display: flex; justify-content: center; align-items: center; background-color: #222;
+        }
+        .produto-detalhes { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .produto-nome { font-size: 1.05rem; font-weight: 700; }
+        .produto-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; line-height: 1.3; font-weight: 500; }
+        .produto-preco { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 6px; }
+
+        .btn-adicionar {
+            background: rgba(255, 255, 255, 0.06); color: var(--text-white);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 14px; border-radius: 12px;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; align-self: flex-end;
+        }
+
+        /* --- RODAPÉ --- */
+        .cart-bar {
+            position: sticky; bottom: 0; background-color: #121722; border-top: 1px solid var(--border);
+            padding: 20px 16px; display: flex; justify-content: space-between; align-items: center;
+            border-radius: 24px 24px 0 0;
+        }
+        .cart-info p { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; }
+        .cart-info h3 { font-size: 1.5rem; font-weight: 800; }
+        .btn-finalizar { background: var(--primary-gradient); color: white; border: none; padding: 14px 24px; border-radius: 16px; font-weight: 700; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+
+        .btn-salvar-moderno {
+            width: 100%; background: var(--primary-gradient); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="main-app">
+    
+    <header>
+        <div class="header-content">
+            <div id="imagem-logo" class="store-logo"></div>
+            <div class="store-info">
+                <h1 id="nome-loja">Pão da Giovanna</h1>
+                <p><span class="material-icons-round" style="font-size: 16px;">fiber_manual_record</span> Online • Pedidos via WhatsApp</p>
+            </div>
+        </div>
+        <button class="btn-gear" onclick="togglePainel()">
+            <span class="material-icons-round">settings</span>
+        </button>
+    </header>
+
+    <div id="config-panel">
+        <div class="config-title"><span class="material-icons-round">gavel</span> Configurações Gerais</div>
+        <div class="input-group">
+            <label>Nome do Estabelecimento</label>
+            <input type="text" id="cfg-nome" value="Pão da Giovanna">
+        </div>
+        <div class="input-group">
+            <label>Logo do Estabelecimento (Galeria/Câmera)</label>
+            <label class="file-label" for="cfg-logo-file">
+                <span class="material-icons-round">insert_photo</span> <span id="label-logo-text">Escolher Foto da Logo</span>
+            </label>
+            <input type="file" id="cfg-logo-file" accept="image/*" onchange="processarImagemLogo(this)">
+        </div>
+        <div class="input-group">
+            <label>WhatsApp do Cliente (Com DDD e sem traços)</label>
+            <input type="text" id="cfg-whatsapp" value="5511999999999">
+        </div>
+        <div class="input-group">
+            <label>Imagem de Fundo (Do Celular)</label>
+            <label class="file-label" for="cfg-fundo-file">
+                <span class="material-icons-round">wallpaper</span> <span id="label-fundo-text">Escolher do aparelho</span>
+            </label>
+            <input type="file" id="cfg-fundo-file" accept="image/*" onchange="processarImagemFundo(this)">
+        </div>
+        
+        <div class="config-title" style="margin-top:20px;"><span class="material-icons-round">add_box</span> Adicionar Novo Produto</div>
+        <div class="input-group">
+            <label>Nome do Produto</label>
+            <input type="text" id="new-nome" placeholder="Ex: X-Calabresa">
+        </div>
+        <div class="input-group">
+            <label>Descrição do Produto</label>
+            <input type="text" id="new-desc" placeholder="Ex: Pão, carne de 150g e muito queijo">
+        </div>
+        <div class="input-group">
+            <label>Preço (Ex: 22.50)</label>
+            <input type="number" step="0.01" id="new-preco" placeholder="0.00">
+        </div>
+        <div class="input-group">
+            <label>Foto do Produto (Galeria)</label>
+            <label class="file-label" for="new-foto-file">
+                <span class="material-icons-round">add_a_photo</span> <span id="label-produto-text">Escolher Imagem</span>
+            </label>
+            <input type="file" id="new-foto-file" accept="image/*" onchange="processarImagemProduto(this)">
+        </div>
+        <button class="btn-add-item" onclick="adicionarNovoProduto()">+ Inserir no Cardápio</button>
+
+        <div class="config-title" style="margin-top:20px;"><span class="material-icons-round">list</span> Itens Atuais</div>
+        <div id="admin-lista-itens"></div>
+
+        <button class="btn-salvar-moderno" onclick="salvarConfiguracoesAll()">Fechar Painel</button>
+    </div>
+
+    <div class="vitrine">
+        <div class="secao-titulo">🔥 Cardápio Digital</div>
+        <div id="lista-produtos"></div>
+    </div>
+
+    <div class="cart-bar">
+        <div class="cart-info">
+            <p>Total do Pedido</p>
+            <h3 id="cart-total">R$ 0,00</h3>
+        </div>
+        <button class="btn-finalizar" onclick="enviarPedido()">
+            Fechar Pedido <span class="material-icons-round">whatsapp</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    // PRODUTOS CARREGADOS DIRETO EM CÓDIGO (Blindado contra erros de inicialização)
+    var produtos = [
+        { id: 1, nome: "X-Burger Especial", desc: "Pão artesanal, blend bovino 150g e muito queijo prato.", preco: 25.00, foto: "" },
+        { id: 2, nome: "X-Salada Premium", desc: "Blend bovino, queijo, alface, tomate e maionese da casa.", preco: 28.50, foto: "" },
+        { id: 3, nome: "Batata Frita Suprema", desc: "Batata crocante com cheddar cremoso e pedacinhos de bacon.", preco: 18.00, foto: "" }
+    ];
+
+    var whatsappComerciante = "5511999999999";
+    var tempFundoBase64 = "";
+    var tempLogoBase64 = "";
+    var tempProdutoBase64 = "";
+    var carrinho = {};
+
+    function inicializarApp() {
+        renderProdutos();
+        renderAdminItens();
+    }
+
+    function togglePainel() {
+        var painel = document.getElementById('config-panel');
+        painel.style.display = (painel.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function processarImagemLogo(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                tempLogoBase64 = e.target.result;
+                document.getElementById('label-logo-text').textContent = "Logo Pronta!";
+                document.getElementById('label-logo-text').style.color = "#10B981";
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function processarImagemFundo(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                tempFundoBase64 = e.target.result;
+                document.getElementById('label-fundo-text').textContent = "Imagem Pronta!";
+                document.getElementById('label-fundo-text').style.color = "#10B981";
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function processarImagemProduto(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                tempProdutoBase64 = e.target.result;
+                document.getElementById('label-produto-text').textContent = "Foto Processada!";
+                document.getElementById('label-produto-text').style.color = "#10B981";
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function renderProdutos() {
+        var container = document.getElementById('lista-produtos');
+        var html = '';
+        for (var i = 0; i < produtos.length; i++) {
+            var prod = produtos[i];
+            var estiloFoto = prod.foto ? "background-image:url('" + prod.foto + "');" : "";
+            var iconeAlternativo = prod.foto ? "" : '<span class="material-icons-round" style="color:var(--primary); font-size:32px;">lunch_dining</span>';
+
+            html += '<div class="produto-card">' +
+                        '<div class="produto-img" style="' + estiloFoto + '">' + iconeAlternativo + '</div>' +
+                        '<div class="produto-detalhes">' +
+                            '<div>' +
+                                '<div class="produto-nome">' + prod.nome + '</div>' +
+                                '<div class="produto-desc">' + prod.desc + '</div>' +
+                            '</div>' +
+                            '<div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:6px;">' +
+                                '<div class="produto-preco">R$ ' + prod.preco.toFixed(2).replace('.', ',') + '</div>' +
+                                '<button class="btn-adicionar" onclick="adicionarAoCarrinho(' + prod.id + ')">+1</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function renderAdminItens() {
+        var container = document.getElementById('admin-lista-itens');
+        var html = '';
+        for (var i = 0; i < produtos.length; i++) {
+            html += '<div class="admin-prod-item">' +
+                        '<span>' + produtos[i].nome + ' - R$ ' + produtos[i].preco.toFixed(2).replace('.', ',') + '</span>' +
+                        '<button class="btn-del" onclick="removerProduto(' + produtos[i].id + ')"><span class="material-icons-round">delete_outline</span></button>' +
+                    '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function adicionarNovoProduto() {
+        var nome = document.getElementById('new-nome').value.trim();
+        var desc = document.getElementById('new-desc').value.trim() || "Sem descrição.";
+        var preco = parseFloat(document.getElementById('new-preco').value);
+
+        if (!nome || isNaN(preco) || preco <= 0) {
+            alert("Preencha o nome e o preço do item.");
+            return;
+        }
+
+        produtos.push({
+            id: new Date().getTime(),
+            nome: nome,
+            desc: desc,
+            preco: preco,
+            foto: tempProdutoBase64 
+        });
+        
+        document.getElementById('new-nome').value = '';
+        document.getElementById('new-desc').value = '';
+        document.getElementById('new-preco').value = '';
+        tempProdutoBase64 = ""; 
+        document.getElementById('label-produto-text').textContent = "Escolher Imagem";
+        document.getElementById('label-produto-text').style.color = "var(--text-muted)";
+
+        renderAdminItens();
+        renderProdutos();
+    }
+
+    function removerProduto(id) {
+        var novaLista = [];
+        for (var i = 0; i < produtos.length; i++) {
+            if (produtos[i].id !== id) { novaLista.push(produtos[i]); }
+        }
+        produtos = novaLista;
+        if (carrinho[id]) delete carrinho[id];
+        renderAdminItens();
+        renderProdutos();
+        atualizarCarrinho();
+    }
+
+    function salvarConfiguracoesAll() {
+        var nomeTxt = document.getElementById('cfg-nome').value.trim();
+        var whatsTxt = document.getElementById('cfg-whatsapp').value.trim().replace(/\D/g, '');
+
+        if (nomeTxt) document.getElementById('nome-loja').textContent = nomeTxt;
+        if (whatsTxt) whatsappComerciante = whatsTxt;
+        
+        if (tempFundoBase64) {
+            document.getElementById('main-app').style.backgroundImage = "url('" + tempFundoBase64 + "')";
+        }
+        if (tempLogoBase64) {
+            var logoEl = document.getElementById('imagem-logo');
+            logoEl.style.backgroundImage = "url('" + tempLogoBase64 + "')";
+            logoEl.style.display = "block";
+        }
+
+        renderProdutos();
+        togglePainel();
+    }
+
+    function adicionarAoCarrinho(id) {
+        carrinho[id] = (carrinho[id] || 0) + 1;
+        atualizarCarrinho();
+    }
+
+    function atualizarCarrinho() {
+        var total = 0;
+        for (var id in carrinho) {
+            var prod = null;
+            for (var i = 0; i < produtos.length; i++) {
+                if (produtos[i].id == id) { prod = produtos[i]; break; }
+            }
+            if(prod) total += prod.preco * carrinho[id];
+        }
+        document.getElementById('cart-total').textContent = "R$ " + total.toFixed(2).replace('.', ',');
+    }
+
+    function enviarPedido() {
+        var total = 0;
+        var mensagem = "*🔥 NOVO PEDIDO RECEBIDO VIA APP *\n\n";
+        var temItens = false;
+
+        for (var id in carrinho) {
+            var prod = null;
+            for (var i = 0; i < produtos.length; i++) {
+                if (produtos[i].id == id) { prod = produtos[i]; break; }
+            }
+            if(prod) {
+                var subtotal = prod.preco * carrinho[id];
+                total += subtotal;
+                mensagem += "• *" + carrinho[id] + "x* " + prod.nome + " _(R$ " + subtotal.toFixed(2).replace('.', ',') + ")_\n";
+                temItens = true;
+            }
+        }
+
+        if (!temItens) { alert("Seu carrinho está vazio!"); return; }
+        mensagem += "\n*💰 Total:* R$ " + total.toFixed(2).replace('.', ',');
+        window.open("https://api.whatsapp.com/send?phone=" + whatsappComerciante + "&text=" + encodeURIComponent(mensagem), '_blank');
+    }
+
+    inicializarApp();
+</script>
+
+</body>
+</html>
